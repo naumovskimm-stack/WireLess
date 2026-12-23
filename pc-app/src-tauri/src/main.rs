@@ -17,7 +17,7 @@ use wireless_controller::{file_log, names, Controller, Setup, View};
 use wireless_core::config::Store;
 use wireless_core::discovery;
 use wireless_core::driver::{self, Driver, UsbipExe};
-use wireless_core::win;
+use wireless_core::{update, win};
 
 const BROWSE: Duration = Duration::from_secs(3);
 /// Windows allows a few seconds at sign-out.
@@ -124,6 +124,18 @@ fn open_log_folder(folder: State<'_, LogFolder>) {
     let _ = win::open_folder(&folder.0);
 }
 
+/// Only on the button: the program never looks for updates by itself.
+#[tauri::command]
+async fn check_for_update() -> Result<Option<String>, ()> {
+    let asked = tauri::async_runtime::spawn_blocking(|| update::check(env!("CARGO_PKG_VERSION")));
+    asked.await.map_err(drop)?.map_err(drop)
+}
+
+#[tauri::command]
+fn open_download_page() {
+    let _ = win::open_page(update::DOWNLOAD_PAGE);
+}
+
 /// What tray Quit does.
 fn quit_app(app: &AppHandle) {
     let app = app.clone();
@@ -227,6 +239,8 @@ fn main() {
             install_driver,
             restart_pc,
             open_log_folder,
+            check_for_update,
+            open_download_page,
         ])
         .setup(move |app| {
             app.manage(WebData(custom.then(|| dir.join("webview"))));

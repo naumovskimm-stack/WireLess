@@ -8,6 +8,7 @@ pub mod link;
 pub mod pairing;
 pub mod session;
 pub mod state;
+pub mod update;
 pub mod win;
 pub mod wire;
 

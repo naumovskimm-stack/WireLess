@@ -22,6 +22,8 @@
     "allow-window-close",
     "allow-install-driver",
     "allow-restart-pc",
-    "allow-open-log-folder"
+    "allow-open-log-folder",
+    "allow-check-for-update",
+    "allow-open-download-page"
   ]
 }

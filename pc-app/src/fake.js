@@ -106,6 +106,12 @@ export function fake(show) {
     minimize() {},
     close() {},
     openLogs() {},
+    // `?update=1.0.3` shows a newer version, `?update=fail` a failed check.
+    async checkForUpdate() {
+      if (query.get('update') === 'fail') throw new Error('offline');
+      return query.get('update');
+    },
+    openDownloadPage() {},
     restartPc() {},
     installDriver() {
       change({ installing: true });

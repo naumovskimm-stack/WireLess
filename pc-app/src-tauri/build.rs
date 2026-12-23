@@ -18,6 +18,8 @@ fn main() {
         "install_driver",
         "restart_pc",
         "open_log_folder",
+        "check_for_update",
+        "open_download_page",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands)).expect("build script failed");
 }

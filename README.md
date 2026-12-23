@@ -16,6 +16,7 @@ connects to it over your home network.
 - Lets you rename devices, for example two identical controllers
 - Turns a controller's rumble on or off
 - Runs in the PC's tray and can start when you sign in
+- Checks GitHub for a newer version when you press the button in Settings
 
 ## What you need
 
@@ -36,8 +37,13 @@ It has been tested only on Windows 11 with a Sony TV running Android 12, mainly 
 
 **TV**
 
-1. Copy `WireLess-TV.apk` from [Releases](../../releases) to a USB stick.
-2. Open it with a file manager app on the TV and allow that app to install unknown apps when asked.
+1. On the TV, install the **Downloader** app (by AFTVnews) from the app store and open it.
+2. Type the code **8963421** and press Go. It downloads the newest `WireLess-TV.apk`
+   (the same link as [aftv.news/8963421](https://aftv.news/8963421)).
+3. Install it, and allow Downloader to install unknown apps when asked.
+
+No Downloader? Copy `WireLess-TV.apk` from [Releases](../../releases) to a USB stick and open it with a
+file manager app on the TV.
 
 **Pair**
 

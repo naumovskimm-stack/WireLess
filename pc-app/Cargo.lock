@@ -4399,7 +4399,7 @@ dependencies = [
 
 [[package]]
 name = "wireless-app"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "tauri",
  "tauri-build",
@@ -4410,7 +4410,7 @@ dependencies = [
 
 [[package]]
 name = "wireless-cli"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde_json",
  "wireless-core",
@@ -4418,7 +4418,7 @@ dependencies = [
 
 [[package]]
 name = "wireless-controller"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "rcgen",
  "ring",
@@ -4430,7 +4430,7 @@ dependencies = [
 
 [[package]]
 name = "wireless-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "rcgen",
  "ring",

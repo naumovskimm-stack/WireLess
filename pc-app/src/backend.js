@@ -29,5 +29,7 @@ export async function connect(show) {
     installDriver: () => invoke('install_driver'),
     restartPc: () => invoke('restart_pc'),
     openLogs: () => invoke('open_log_folder'),
+    checkForUpdate: () => invoke('check_for_update'),
+    openDownloadPage: () => invoke('open_download_page'),
   };
 }

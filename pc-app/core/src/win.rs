@@ -15,6 +15,10 @@ use windows_sys::Win32::Foundation::{
     CloseHandle, GetLastError, LocalFree, ERROR_ALREADY_EXISTS, ERROR_CANCELLED, ERROR_FILE_NOT_FOUND, ERROR_SUCCESS,
     HANDLE,
 };
+use windows_sys::Win32::Networking::WinHttp::{
+    WinHttpCloseHandle, WinHttpConnect, WinHttpOpen, WinHttpOpenRequest, WinHttpReadData, WinHttpReceiveResponse,
+    WinHttpSendRequest, WinHttpSetTimeouts, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_FLAG_SECURE,
+};
 use windows_sys::Win32::Security::Cryptography::{
     CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
 };
@@ -271,6 +275,66 @@ pub fn restart_pc() -> io::Result<()> {
 pub fn open_folder(folder: &Path) -> io::Result<()> {
     let windows = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
     Command::new(Path::new(&windows).join("explorer.exe")).arg(folder).spawn().map(drop)
+}
+
+/// Opens a web page in the user's browser.
+pub fn open_page(address: &str) -> io::Result<()> {
+    open_folder(Path::new(address))
+}
+
+struct Web(*mut std::ffi::c_void);
+
+impl Web {
+    fn new(handle: *mut std::ffi::c_void) -> io::Result<Web> {
+        if handle.is_null() { Err(io::Error::last_os_error()) } else { Ok(Web(handle)) }
+    }
+}
+
+impl Drop for Web {
+    fn drop(&mut self) {
+        // SAFETY: the handle is ours and closed once.
+        unsafe { WinHttpCloseHandle(self.0) };
+    }
+}
+
+fn done(ok: i32) -> io::Result<()> {
+    if ok == 0 { Err(io::Error::last_os_error()) } else { Ok(()) }
+}
+
+/// The body of `https://host/path`, read through Windows, which checks the certificate.
+pub fn https_get(host: &str, path: &str, limit: usize) -> io::Result<Vec<u8>> {
+    let (agent, host, path, verb) = (wide("WireLess"), wide(host), wide(path), wide("GET"));
+    // SAFETY: the strings are terminated and outlive the calls, the buffer's length is passed with
+    // it, and `Web` closes each handle, the newest first.
+    unsafe {
+        let session = Web::new(WinHttpOpen(agent.as_ptr(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, null(), null(), 0))?;
+        done(WinHttpSetTimeouts(session.0, 10_000, 10_000, 10_000, 10_000))?;
+        let server = Web::new(WinHttpConnect(session.0, host.as_ptr(), 443, 0))?;
+        let request = Web::new(WinHttpOpenRequest(
+            server.0,
+            verb.as_ptr(),
+            path.as_ptr(),
+            null(),
+            null(),
+            null(),
+            WINHTTP_FLAG_SECURE,
+        ))?;
+        done(WinHttpSendRequest(request.0, null(), 0, null(), 0, 0, 0))?;
+        done(WinHttpReceiveResponse(request.0, null_mut()))?;
+        let mut body = Vec::new();
+        let mut part = [0u8; 4096];
+        loop {
+            let mut read = 0;
+            done(WinHttpReadData(request.0, part.as_mut_ptr().cast(), part.len() as u32, &mut read))?;
+            if read == 0 {
+                return Ok(body);
+            }
+            body.extend_from_slice(&part[..read as usize]);
+            if body.len() > limit {
+                return Err(io::Error::other("the answer is too long"));
+            }
+        }
+    }
 }
 
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";

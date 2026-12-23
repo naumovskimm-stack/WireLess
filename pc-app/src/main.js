@@ -295,6 +295,20 @@ async function start() {
   }
   $('driver-button').addEventListener('click', () => backend[$('driver-button').dataset.action]?.());
   $('logs').addEventListener('click', () => backend.openLogs());
+  let newer = null;
+  $('update').addEventListener('click', async () => {
+    if (newer) return backend.openDownloadPage();
+    $('update').disabled = true;
+    $('update-line').textContent = 'Checking…';
+    try {
+      newer = await backend.checkForUpdate();
+      $('update-line').textContent = newer ? `Version ${newer} is available.` : 'You have the newest version.';
+      if (newer) $('update').textContent = 'Open download page';
+    } catch {
+      $('update-line').textContent = 'Could not check. Is this PC online?';
+    }
+    $('update').disabled = false;
+  });
   $('minimize').addEventListener('click', () => backend.minimize());
   $('close').addEventListener('click', () => backend.close());
   $('pair').addEventListener('click', () => backend.pairStart());
