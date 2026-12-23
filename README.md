@@ -9,6 +9,22 @@ connects to it over your home network.
 > a shared keyboard. Use WireLess only on a home network you trust. Pairing and the control channel do
 > use TLS 1.3, with a certificate on both sides.
 
+## Screenshots
+
+The device and computer names are examples.
+
+**On the PC**
+
+![PC app showing the devices plugged into the TV](docs/screenshots/pc-devices.png)
+
+![PC app settings](docs/screenshots/pc-settings.png)
+
+**On the TV**
+
+![TV app showing shared devices](docs/screenshots/tv-devices.png)
+
+![TV app showing the pairing code](docs/screenshots/tv-pairing.png)
+
 ## What it does
 
 - Pairs one TV with one PC using a 6-digit code
