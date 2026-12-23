@@ -1,0 +1,27 @@
+{
+  "identifier": "main",
+  "description": "Our own commands, listening for the view and dragging the window by its top. Nothing else.",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "allow-get-view",
+    "allow-switch-device",
+    "allow-rename-device",
+    "allow-set-rumble",
+    "allow-set-auto-attach",
+    "allow-set-start-at-login",
+    "allow-pair-start",
+    "allow-pair-choose",
+    "allow-pair-address",
+    "allow-pair-code",
+    "allow-pair-cancel",
+    "allow-unpair",
+    "allow-window-minimize",
+    "allow-window-close",
+    "allow-install-driver",
+    "allow-restart-pc",
+    "allow-open-log-folder"
+  ]
+}

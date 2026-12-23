@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 8BitDo Ultimate 2C dongle, 2dc8:310a. Keep in step with ShareService.ATTACH_FILTER. -->
+    <usb-device vendor-id="11720" product-id="12554" />
+</resources>

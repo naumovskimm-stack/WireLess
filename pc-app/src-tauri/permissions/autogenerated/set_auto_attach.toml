@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-auto-attach"
+description = "Enables the set_auto_attach command without any pre-configured scope."
+commands.allow = ["set_auto_attach"]
+
+[[permission]]
+identifier = "deny-set-auto-attach"
+description = "Denies the set_auto_attach command without any pre-configured scope."
+commands.deny = ["set_auto_attach"]

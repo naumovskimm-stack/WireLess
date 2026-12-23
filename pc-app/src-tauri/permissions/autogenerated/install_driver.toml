@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-install-driver"
+description = "Enables the install_driver command without any pre-configured scope."
+commands.allow = ["install_driver"]
+
+[[permission]]
+identifier = "deny-install-driver"
+description = "Denies the install_driver command without any pre-configured scope."
+commands.deny = ["install_driver"]

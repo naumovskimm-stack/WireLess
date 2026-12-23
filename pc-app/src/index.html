@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>WireLess</title>
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div id="app" class="app" hidden>
+    <aside class="side" aria-label="WireLess">
+      <h1 class="brand" data-tauri-drag-region>
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v13.5 M10 6l2-3 2 3z M12 14.5l-4.5-3V9 M12 12.5l4.5-3V8 M7.5 8h.01 M16.5 7h.01 M12 17.6a1.7 1.7 0 1 0 .01 0z"/></svg></span>
+        <span data-tauri-drag-region>Wire</span><span class="accent" data-tauri-drag-region>Less</span>
+      </h1>
+      <nav aria-label="Pages">
+        <button type="button" data-page="devices">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M6.5 14h3"/></svg>
+          Devices
+        </button>
+        <button type="button" data-page="connection">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 11.5a8 8 0 0 1 13 0 M12 14a1.6 1.6 0 1 0 .01 0z"/></svg>
+          Connection
+        </button>
+        <button type="button" data-page="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 .01 0z M12 2.5V5 M12 19v2.5 M2.5 12H5 M19 12h2.5 M5.3 5.3l1.8 1.8 M16.9 16.9l1.8 1.8 M18.7 5.3l-1.8 1.8 M7.1 16.9l-1.8 1.8"/></svg>
+          Settings
+        </button>
+      </nav>
+      <section class="glass tv" aria-label="Paired TV">
+        <p class="label">Paired TV</p>
+        <p id="tv-name" class="tv-name"></p>
+        <p class="pill"><span class="dot" aria-hidden="true"></span><span id="tv-status" role="status"></span></p>
+      </section>
+    </aside>
+
+    <main>
+      <header data-tauri-drag-region>
+        <div class="title" data-tauri-drag-region>
+          <h2 id="title" tabindex="-1" data-tauri-drag-region></h2>
+          <p id="count" data-tauri-drag-region></p>
+        </div>
+        <div class="window-buttons">
+          <button id="minimize" type="button" aria-label="Minimise">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <button id="close" type="button" aria-label="Close to the tray">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="driver" class="glass banner" hidden>
+        <p id="driver-text"></p>
+        <button id="driver-button" class="primary" type="button" hidden></button>
+      </div>
+      <div id="notice" class="glass banner" role="alert" hidden>
+        <span id="notice-text"></span>
+        <button id="notice-close" type="button">Dismiss</button>
+      </div>
+
+      <section id="devices-page" class="page" aria-labelledby="title">
+        <div class="scroll">
+          <ul id="devices" class="devices"></ul>
+          <p id="empty" class="glass empty" hidden></p>
+        </div>
+        <div class="glass setting">
+          <div class="about">
+            <p class="name" id="auto-label">Auto-attach new devices</p>
+            <p class="line" id="auto-hint">Anything you enable on the TV appears here on its own</p>
+          </div>
+          <button id="auto" class="switch" type="button" role="switch" aria-labelledby="auto-label" aria-describedby="auto-hint"></button>
+        </div>
+      </section>
+
+      <section id="connection-page" class="page scroll" aria-labelledby="title" hidden>
+        <div id="tv-panel" class="glass panel">
+          <p id="panel-name" class="big"></p>
+          <p id="panel-address" class="muted"></p>
+          <p class="pill"><span class="dot" aria-hidden="true"></span><span id="panel-status"></span></p>
+          <p id="panel-text"></p>
+          <div class="actions">
+            <button id="unpair" type="button">Unpair</button>
+            <button id="pair" class="primary" type="button"></button>
+          </div>
+        </div>
+
+        <div id="pairing" class="glass panel" hidden>
+          <h3 id="pairing-title" tabindex="-1">Pair a TV</h3>
+          <p id="pairing-text" aria-live="polite"></p>
+          <ul id="tvs" class="tvs"></ul>
+          <form id="address-form" class="field" novalidate>
+            <label for="address">Or type the TV's IP address</label>
+            <div class="inline">
+              <input id="address" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.20" maxlength="21">
+              <button type="submit">Connect</button>
+            </div>
+          </form>
+          <form id="code-form" class="field" novalidate>
+            <label for="code">The 6-digit code on the TV</label>
+            <div class="inline">
+              <input id="code" class="code" inputmode="numeric" autocomplete="off" maxlength="7">
+              <button type="submit" class="primary">Pair</button>
+            </div>
+          </form>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <div class="actions">
+            <button id="cancel" type="button">Cancel</button>
+            <button id="again" class="primary" type="button">Try again</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings-page" class="page scroll" aria-labelledby="title" hidden>
+        <div class="glass setting">
+          <div class="about">
+            <p class="name" id="login-label">Start at sign-in</p>
+            <p class="line" id="login-hint" hidden>The command-line version starts at sign-in now. Turning this on replaces it.</p>
+          </div>
+          <button id="login" class="switch" type="button" role="switch" aria-labelledby="login-label"></button>
+        </div>
+        <p id="busy-hint" class="glass empty" hidden>These settings wait while the command-line version is running.</p>
+        <div class="glass setting">
+          <div class="about">
+            <p class="name">Logs</p>
+            <p class="line">What WireLess did, for when something goes wrong</p>
+          </div>
+          <button id="logs" type="button">Open log folder</button>
+        </div>
+        <div class="glass panel">
+          <p>USB data travels over your network without encryption.</p>
+          <p class="muted">WireLess <span id="version"></span></p>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">Unpair this TV?</h3>
+      <p>Attached devices are released. To use them again, pair the TV again.</p>
+      <div class="actions">
+        <button id="keep" type="button">Keep it</button>
+        <button id="forget" class="danger" type="button">Unpair</button>
+      </div>
+    </dialog>
+  </div>
+
+  <template id="device">
+    <li class="glass device">
+      <span class="tile" aria-hidden="true"></span>
+      <div class="about">
+        <div class="heading">
+          <p class="name"></p>
+          <button class="rename" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z M14.5 6.5l3 3"/></svg>
+          </button>
+        </div>
+        <form class="edit" novalidate hidden>
+          <input maxlength="40" autocomplete="off" spellcheck="false">
+          <button class="primary save" type="submit">Save</button>
+          <button class="cancel" type="button">Cancel</button>
+          <button class="original" type="button">Use original name</button>
+        </form>
+        <p class="line"></p>
+      </div>
+      <button class="rumble" type="button" hidden></button>
+      <span class="pill word" aria-hidden="true"></span>
+      <button class="switch" type="button" role="switch"></button>
+    </li>
+  </template>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[package]
+name = "wireless-app"
+version = "1.0.1"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# No tests here: the logic is in `wireless-controller`, which can be tested without a window.
+[[bin]]
+name = "wireless-app"
+path = "src/main.rs"
+test = false
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = ["tray-icon", "custom-protocol"] }
+tauri-plugin-single-instance = "2.5.5"
+wireless-controller = { path = "../app" }
+wireless-core = { path = "../core" }

@@ -1,0 +1,15 @@
+target/
+pc-app/src-tauri/gen/
+build/
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+*.apk
+*.exe
+*.log
+*.jks
+*.keystore
+signing.properties
+.idea/
+.vscode/

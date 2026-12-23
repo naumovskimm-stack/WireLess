@@ -1,0 +1,8 @@
+Imported USB devices
+====================
+Port 01: device in use at Full Speed(12Mbps)
+         8BitDo : unknown product (2dc8:310a)
+           -> usbip://192.168.1.142:3240/1-10
+           -> remote bus/dev: 001/010
+           -> serial: 
+           -> mode: zero-copy

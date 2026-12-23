@@ -1,0 +1,16 @@
+[package]
+name = "wireless-controller"
+version = "1.0.1"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+wireless-core = { path = "../core" }
+serde = { version = "1.0.230", features = ["derive"] }
+
+[dev-dependencies]
+rcgen = { version = "0.14.12", default-features = false, features = ["ring"] }
+ring = "0.17.14"
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std"] }
+serde_json = "1.0.157"
