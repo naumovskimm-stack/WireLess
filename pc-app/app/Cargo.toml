@@ -1,8 +1,7 @@
 [package]
 name = "wireless-controller"
-version = "1.0.2"
+version = "1.0.4"
 edition = "2024"
-license = "MIT"
 publish = false
 
 [dependencies]

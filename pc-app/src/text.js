@@ -1,4 +1,4 @@
-// The words for every state.
+// The words for every state (docs/m3-tasks.md section 3, docs/m3-look.md section 3).
 
 const REASONS = {
   permission_denied: 'Permission was refused. Switch on to ask again',
@@ -21,7 +21,7 @@ export function switchOn(device) {
   return on && device.wanted;
 }
 
-// The short word in the pill and the sentence under the name.
+// The short word in the pill and the sentence under the name (docs/m3-look.md section 3).
 // stalled: on its way for more than 10 seconds. Protocol v1 cannot say why.
 export function deviceWords(device, stalled = false) {
   switch (device.state) {

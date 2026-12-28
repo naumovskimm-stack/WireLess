@@ -327,7 +327,7 @@ fn a_port_left_behind_by_a_failed_detach_is_replaced_when_switched_on_again() {
     assert_eq!(driver.state().busids(), ["1-4"]);
 }
 
-/// At Windows shutdown the driver can report a failure for a port that is already gone.
+/// M2-L8: at Windows shutdown the driver can report a failure for a port that is already gone.
 #[test]
 fn a_port_that_is_gone_after_a_failed_detach_counts_as_detached() {
     let (mut attacher, driver, lines) = setup();

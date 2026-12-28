@@ -292,7 +292,7 @@ impl Driver for UsbipExe {
 mod tests {
     use super::*;
 
-    /// Captured from `usbip.exe` 0.9.8.1 with a controller attached.
+    /// Captured from `usbip.exe` 0.9.8.1 on this PC with the M1 controller attached.
     const ONE: &str = include_str!("../tests/samples/port-one.txt");
 
     #[test]

@@ -5,6 +5,7 @@ pub mod config;
 pub mod discovery;
 pub mod driver;
 pub mod link;
+pub mod mouse;
 pub mod pairing;
 pub mod session;
 pub mod state;

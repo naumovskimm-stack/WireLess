@@ -201,7 +201,7 @@ mod tests {
 
     #[test]
     fn a_device_kind_is_one_of_five_words() {
-        // As an older TV app sends it, without the field.
+        // As a TV from before M3 sends it, without the field.
         let mut old = json!({"key": "k", "busid": "1-4", "name": "Pad", "vid": "2dc8",
             "pid": "310a", "state": "available", "reason": null});
         assert_eq!(Device::parse(&old).unwrap().kind, "other");

@@ -18,6 +18,7 @@ export async function connect(show) {
     setRumble: (busid, on) => invoke('set_rumble', { busid, on }),
     setAutoAttach: (on) => invoke('set_auto_attach', { on }),
     setStartAtLogin: (on) => invoke('set_start_at_login', { on }),
+    setMouseMode: (on) => invoke('set_mouse_mode', { on }),
     pairStart: () => invoke('pair_start'),
     pairChoose: (index) => invoke('pair_choose', { index }),
     pairAddress: (address) => invoke('pair_address', { address }),

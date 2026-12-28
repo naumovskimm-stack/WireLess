@@ -68,10 +68,12 @@ class ScreenTest {
     private lateinit var fake: FakeSharing
     private var status by mutableStateOf<Status?>(null)
 
+    private var opened by mutableStateOf(0)
+
     private fun show(sharing: FakeSharing) {
         fake = sharing
         status = sharing.status()
-        compose.setContent { WireLessScreen(status, fake) { status = fake.status() } }
+        compose.setContent { WireLessScreen(status, fake, opened) { status = fake.status() } }
         compose.waitForIdle()
     }
 
@@ -179,12 +181,12 @@ class ScreenTest {
         picture("forget_question")
     }
 
-    /** At 2560 x 1440 and more. */
+    /** At 2560 x 1440 and more, to be laid beside the design picture. */
     @Test
     @Config(qualifiers = "w960dp-h540dp-xxxhdpi")
     fun pictureToCompare() {
         show(FakeSharing(FakeSharing.picture, pcName = "Living room PC"))
-        picture("tv-large")
+        picture("compare")
     }
 
     @Test
@@ -284,6 +286,24 @@ class ScreenTest {
     }
 
     @Test
+    fun openingTheAppAgainSelectsTheFirstDevice() {
+        show(FakeSharing(FakeSharing.typical, pcName = "Gaming PC"))
+        press(Key.DirectionRight)
+        focusedRow("b")
+        compose.runOnUiThread { opened++ }
+        compose.waitForIdle()
+        focusedRow("a")
+    }
+
+    @Test
+    fun aDeviceThatShowsUpJustAfterOpeningIsSelected() {
+        show(FakeSharing(emptyList(), pcName = "Gaming PC"))
+        focused("Connected to Gaming PC")
+        change { rows = FakeSharing.typical }
+        focusedRow("a")
+    }
+
+    @Test
     fun focusStaysPutWhenADeviceAppears() {
         show(FakeSharing())
         press(Key.DirectionRight)
@@ -374,6 +394,36 @@ class ScreenTest {
         back()
         focused("Recent events")
         assertEquals(emptyList(), fake.calls)
+    }
+
+    /** The clock stands still except for the frames given here, far less than the sheet takes to grow. */
+    @Test
+    fun theOptionsSheetTakesKeysWhileItGrows() {
+        show(FakeSharing())
+        press(Key.DirectionUp)
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionCenter) }
+        repeat(2) { compose.mainClock.advanceTimeByFrame() }
+        focused("Pair a different PC")
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        repeat(4) { compose.mainClock.advanceTimeByFrame() }
+        focused("Connected to Gaming PC")
+        assertEquals(emptyList(), fake.calls)
+    }
+
+    @Test
+    fun aSwitchPressedAgainMidwayEndsWhereItShould() {
+        show(FakeSharing())
+        press(Key.DirectionRight)
+        compose.mainClock.autoAdvance = false
+        repeat(2) {
+            compose.onRoot().performKeyInput { pressKey(Key.DirectionCenter) }
+            repeat(3) { compose.mainClock.advanceTimeByFrame() }
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(listOf("set b true", "set b false"), fake.calls)
+        focusedRow("b")
     }
 
     @Test

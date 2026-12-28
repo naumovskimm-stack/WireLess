@@ -1,6 +1,6 @@
 package wireless.usb
 
-/** The state flow in docs/design.md, "State flow". */
+/** The state flow in spec.md section 4. */
 sealed interface DeviceState {
     data object Available : DeviceState
     data object NeedsPermission : DeviceState

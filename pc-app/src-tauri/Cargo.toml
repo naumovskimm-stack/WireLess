@@ -1,8 +1,7 @@
 [package]
 name = "wireless-app"
-version = "1.0.2"
+version = "1.0.4"
 edition = "2024"
-license = "MIT"
 publish = false
 
 # No tests here: the logic is in `wireless-controller`, which can be tested without a window.

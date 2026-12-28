@@ -1,6 +1,6 @@
 # WireLess protocol, version 1
 
-Status: **frozen**. IPv4 only in version 1. Optional additions since then, version still 1: `kind`, `set_name` and `original_name` (device names), `set_rumble` and `rumble`.
+Status: **frozen 2026-12-22**, after TLS passed on the TV. Only the architect changes this file. IPv4 only in version 1. Optional additions since then, version still 1: `kind` (M3), `set_name` and `original_name` (device names), `set_rumble` and `rumble`.
 
 Two channels between one TV (server) and one paired PC (client):
 
@@ -51,7 +51,7 @@ The TV advertises mDNS `_wireless-usb._tcp` on the control port. TXT: `v=1`, `id
 | `ping` / `pong` | both | none |
 | `error` | both | `re?`, `code`, `message` |
 
-`detach_request`/`detach_result` make "PC detaches first" explicit, and `set_enabled` is needed because the PC UI has switches too.
+Additions to the brief: `detach_request`/`detach_result` make "PC detaches first" explicit, and `set_enabled` is needed because the PC UI has switches too.
 
 `change` is `plugged`, `unplugged`, `enabled`, `disabled` or `state`. `rev` increases by 1 on every change; if the PC sees a gap, it reconnects and gets a fresh `device_list`.
 
@@ -89,7 +89,7 @@ If several fit, the first in this order counts: `bad_name`, `unknown_device`, `c
 - **`busid`** is temporary. Android numbers it from bus and device number, so it changes on every replug. Never store it.
 - **`key`** is the stable identity the TV stores: `vid:pid:serial`, or `vid:pid:-` with no readable serial. If two connected devices share a key, neither is enabled automatically; the TV asks.
 - Reading a serial may need USB permission first. Until then the key is provisional (`vid:pid:?`) and must not be stored.
-- **`kind`** is optional and only picks an icon: `controller`, `keyboard`, `drive`, `serial` or `other`. Missing or unknown means `other`. Older programs ignore it, so the version stays 1.
+- **`kind`** is optional and only picks an icon: `controller`, `keyboard`, `drive`, `serial` or `other`. Missing or unknown means `other`. Added in M3; older programs ignore it, so the version stays 1.
 - **`name`** is what both screens show: the user's name if there is one, else the original.
 - **`original_name`** is optional: the name the device gives itself. It is sent only while the device can be renamed, also when no other name is set. The PC offers renaming only when it is there and never sends `set_name` without it.
 
@@ -210,7 +210,7 @@ sequenceDiagram
 3. `OP_REQ_IMPORT` succeeds only for an `enabled` device with no current session. `busid` must match `^[0-9]{1,3}-[0-9]{1,3}$`.
 4. When control is lost, refuse new imports at once and keep existing sessions for 15 s, then close them.
 5. Header time limit: 5 s for `OP_*`. At most 4 connections waiting for a request.
-6. `transfer_buffer_length`: 0 to 1 MiB. Treat fields as signed 32-bit and check before allocating. At most 64 requests and 16 MiB in flight per device; when full, stop reading the socket.
+6. `transfer_buffer_length`: 0 to 1 MiB (tune in M1). Treat fields as signed 32-bit and check before allocating. At most 64 requests and 16 MiB in flight per device; when full, stop reading the socket.
 7. Reject `number_of_packets` other than 0 or -1 (isochronous).
 8. Check `devid` matches the imported device, and `direction` and `ep` match a real endpoint. Otherwise reply `-EPIPE` for an unknown endpoint; close for a malformed header.
 9. `setup` is little-endian; everything else is big-endian. Read `wLength` as **unsigned**.
@@ -220,12 +220,12 @@ sequenceDiagram
 13. Replies may be out of order between endpoints, but stay in order within one endpoint. A waiting read never blocks another endpoint, control transfers or `UNLINK`.
 14. A malformed packet closes that connection only. It must never crash the app.
 
-USB data is not encrypted in version 1. Someone on the same network could read it.
+USB data is not encrypted in version 1. Someone on the same network could read it. State this in the README.
 
-## 7. Checked on real devices
+## 7. Settled before freezing
 
 | Question | Answer |
 |---|---|
-| Does USB permission survive replug and TV restart? | No, Android asks each time |
-| Does the driver accept these limits with the main device? | Yes |
-| Does TLS 1.3 with a client certificate work on this TV? | Yes |
+| Does USB permission survive replug and TV restart? | No, Android asks each time (M0) |
+| Does the driver accept these limits with the main device? | Yes (M1) |
+| Does TLS 1.3 with a client certificate work on this TV? | Yes (M2 task 1): `docs/decisions.md` |

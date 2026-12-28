@@ -1,6 +1,6 @@
 package wireless.usb
 
-/** What a device is, only to pick its icon. */
+/** What a device is, only to pick its icon (docs/m3-look.md section 2). */
 private val CONTROLLER_VENDORS = setOf(0x045e, 0x054c, 0x057e, 0x0e6f, 0x0f0d, 0x20d6, 0x28de, 0x2dc8)
 
 /** Makers of wireless receivers whose controller can be off (see the idle IDs). */

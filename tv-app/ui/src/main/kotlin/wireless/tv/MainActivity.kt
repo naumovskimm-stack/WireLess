@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 /** The paired PC and one switch per device, or the pairing screen. */
 class MainActivity : ComponentActivity() {
     private var status by mutableStateOf<Status?>(null)
+    private var opened by mutableStateOf(0)
     private val main = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,12 +20,13 @@ class MainActivity : ComponentActivity() {
         ShareService.start(this)
         setContent {
             val running = ShareService.running
-            WireLessScreen(status, running ?: return@setContent, ::refresh)
+            WireLessScreen(status, running ?: return@setContent, opened, ::refresh)
         }
     }
 
     override fun onStart() {
         super.onStart()
+        opened++
         ShareService.onChange = ::refresh
         waitForService()
     }

@@ -17,6 +17,7 @@ use wireless_controller::{file_log, names, Controller, Setup, View};
 use wireless_core::config::Store;
 use wireless_core::discovery;
 use wireless_core::driver::{self, Driver, UsbipExe};
+use wireless_core::mouse::MouseMode;
 use wireless_core::{update, win};
 
 const BROWSE: Duration = Duration::from_secs(3);
@@ -58,6 +59,11 @@ fn set_auto_attach(controller: State<'_, Controller>, on: bool) {
 #[tauri::command]
 fn set_start_at_login(controller: State<'_, Controller>, on: bool) {
     controller.set_start_at_login(on);
+}
+
+#[tauri::command]
+fn set_mouse_mode(controller: State<'_, Controller>, on: bool) {
+    controller.set_mouse_mode(on);
 }
 
 #[tauri::command]
@@ -136,10 +142,18 @@ fn open_download_page() {
     let _ = win::open_page(update::DOWNLOAD_PAGE);
 }
 
+/// Before the controllers are detached, so that no mouse button stays down.
+fn stop_mouse(app: &AppHandle) {
+    if let Some(mouse) = app.try_state::<Arc<MouseMode>>() {
+        mouse.stop();
+    }
+}
+
 /// What tray Quit does.
 fn quit_app(app: &AppHandle) {
     let app = app.clone();
     thread::spawn(move || {
+        stop_mouse(&app);
         app.state::<Controller>().quit(QUIT);
         app.exit(0);
     });
@@ -228,6 +242,7 @@ fn main() {
             set_rumble,
             set_auto_attach,
             set_start_at_login,
+            set_mouse_mode,
             pair_start,
             pair_choose,
             pair_address,
@@ -282,6 +297,9 @@ fn main() {
                     as Arc<dyn Fn() -> driver::Installed + Send + Sync>
             });
             app.manage(LogFolder(dir.clone()));
+            let log = file_log(&dir);
+            let mouse = Arc::new(MouseMode::start(log.clone()));
+            app.manage(mouse.clone());
             app.manage(Controller::start(Setup {
                 store,
                 driver: Box::new(|| Box::new(UsbipExe::installed()) as Box<dyn Driver>),
@@ -290,10 +308,11 @@ fn main() {
                 autostart_value,
                 autostart_command: format!("\"{}\" --background", exe.display()),
                 repair_login: !custom,
-                log: file_log(&dir),
+                log,
                 install,
                 setup_log: setup_log_text,
                 publish: Box::new(move |new: &View| {
+                    mouse.set(new.mouse_mode && new.devices.iter().any(|d| d.state == "attached"));
                     *view.lock().unwrap_or_else(|e| e.into_inner()) = Some(new.clone());
                     let _ = handle.emit("view", new);
                 }),
@@ -319,6 +338,7 @@ fn main() {
         RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
         // Also reached when Windows signs out or shuts down. After Quit there is nothing left.
         RunEvent::Exit => {
+            stop_mouse(app);
             if let Some(controller) = app.try_state::<Controller>() {
                 controller.quit(SIGN_OUT);
             }

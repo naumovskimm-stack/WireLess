@@ -1,4 +1,4 @@
-# WireLess TV app
+# WireLess TV app (Milestone 3)
 
 Shares a USB device plugged into the TV with one paired Windows PC over USB/IP.
 

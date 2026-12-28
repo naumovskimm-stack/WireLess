@@ -27,6 +27,7 @@ pub struct View {
     pub version: &'static str,
     pub auto_attach_new: bool,
     pub start_at_login: bool,
+    pub mouse_mode: bool,
     /// The command-line version still starts at sign-in.
     pub cli_starts_at_login: bool,
     pub devices: Vec<DeviceRow>,

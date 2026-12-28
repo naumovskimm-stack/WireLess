@@ -9,7 +9,7 @@ const device = (busid, name, state, extra = {}) => ({
 const failed = (busid, name, reason) => device(busid, name, 'error', { reason });
 
 const base = {
-  connection: 'connected', driver: null, driverFound: '', canInstall: true, installing: false, installFailed: null, tvName: 'Living room TV', tvAddress: '192.168.1.20', version: '1.0.0', autoAttachNew: true,
+  connection: 'connected', driver: null, driverFound: '', canInstall: true, installing: false, installFailed: null, tvName: 'Living room TV', tvAddress: '192.168.1.20', version: '1.0.0', autoAttachNew: true, mouseMode: true,
   startAtLogin: true, cliStartsAtLogin: false, notice: null, pairing: null, devices: [],
 };
 
@@ -106,9 +106,10 @@ export function fake(show) {
     minimize() {},
     close() {},
     openLogs() {},
-    // `?update=1.0.3` shows a newer version, `?update=fail` a failed check.
+    // `?update=1.0.4` shows a newer version, `?update=fail` a failed check, `?update=slow` a slow one.
     async checkForUpdate() {
       if (query.get('update') === 'fail') throw new Error('offline');
+      if (query.get('update') === 'slow') return new Promise((done) => setTimeout(done, 4000, null));
       return query.get('update');
     },
     openDownloadPage() {},
@@ -139,6 +140,7 @@ export function fake(show) {
     },
     setAutoAttach: (on) => change({ autoAttachNew: on }),
     setStartAtLogin: (on) => change({ startAtLogin: on }),
+    setMouseMode: (on) => change({ mouseMode: on }),
     pairStart: () => step('choose', { tvs }),
     pairChoose: () => step('code'),
     async pairAddress(address) {

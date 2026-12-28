@@ -171,7 +171,7 @@ sealed interface SwitchAnswer {
 
 private val ATTACH_REASONS = setOf("refused", "timeout", "driver_missing", "driver_error", "network")
 
-/** Owns device state (docs/design.md, "State flow"). All methods are safe to call from any thread. */
+/** Owns device state (spec.md section 4). All methods are safe to call from any thread. */
 class DeviceManager(
     private val host: UsbHost,
     private val store: EnabledStore,

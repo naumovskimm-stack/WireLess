@@ -33,6 +33,13 @@ pub struct PairedTv {
 pub struct Settings {
     pub auto_attach_new: bool,
     pub start_at_login: bool,
+    /// Holding Start turns a controller into a mouse. Absent in files from before 1.0.4.
+    #[serde(default = "yes")]
+    pub mouse_mode: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -54,7 +61,7 @@ impl Default for Config {
         Config {
             identity: None,
             paired_tv: None,
-            settings: Settings { auto_attach_new: true, start_at_login: false },
+            settings: Settings { auto_attach_new: true, start_at_login: false, mouse_mode: true },
             devices: Vec::new(),
         }
     }
@@ -248,6 +255,17 @@ mod tests {
         assert_eq!(first.key, again.key);
         let text = fs::read_to_string(dir.join("config.json")).unwrap();
         assert!(!text.contains(&wire::to_hex(&first.key)));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_file_from_before_the_mouse_mode_still_loads() {
+        let dir = temporary("older");
+        fs::create_dir_all(&dir).unwrap();
+        let old = r#"{"identity":null,"paired_tv":null,"settings":{"auto_attach_new":false,"start_at_login":true},"devices":[]}"#;
+        fs::write(dir.join("config.json"), old).unwrap();
+        let settings = Store::new(&dir).load().unwrap().settings;
+        assert!(settings.mouse_mode && settings.start_at_login && !settings.auto_attach_new);
         fs::remove_dir_all(dir).unwrap();
     }
 

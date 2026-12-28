@@ -1,4 +1,4 @@
-# WireLess PC app
+# WireLess PC app (Milestone 3)
 
 Makes the USB devices shared by the paired TV appear on this Windows PC.
 
@@ -41,13 +41,13 @@ cargo test -p wireless-cli -- --ignored --nocapture
 cargo test -p wireless-core -- --ignored the_installed_driver
 ```
 
-## Window app
+## Window app (Milestone 3)
 
 `cargo build --release -p wireless-app` makes `wireless-app.exe`: a window with a tray icon
 (`--background` starts it in the tray only).
 Settings has a **Check for updates** button, which asks GitHub for the newest release when pressed. It uses the same settings folder as the commands.
 `app` holds its logic, `src-tauri` the window shell and `src` the screen. The window draws its own
-title area (no Windows title bar) and has one dark look. The font is Inter 4.1
+title area (no Windows title bar) and has one dark look (`../docs/m3-look.md`). The font is Inter 4.1
 (OFL-1.1), bundled in `src/fonts` with its licence.
 
 Open `src\index.html?scenario=devices` through any local web server to see it with

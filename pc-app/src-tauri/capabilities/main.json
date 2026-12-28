@@ -12,6 +12,7 @@
     "allow-set-rumble",
     "allow-set-auto-attach",
     "allow-set-start-at-login",
+    "allow-set-mouse-mode",
     "allow-pair-start",
     "allow-pair-choose",
     "allow-pair-address",

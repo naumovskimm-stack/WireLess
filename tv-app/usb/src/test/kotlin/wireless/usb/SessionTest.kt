@@ -220,7 +220,7 @@ class SessionTest {
         }
     }
 
-    /** An early fault: the test app sent extra bytes after this reply and the PC hung up. */
+    /** M0 fault: the test app sent extra bytes after this reply and the PC hung up. */
     @Test
     fun `reply to a control OUT with data is exactly 48 bytes`() {
         assertEquals(48, encodeReply(Reply.Submit(1, 0, 4)).size)
@@ -235,7 +235,7 @@ class SessionTest {
         h.noReply()
     }
 
-    /** An early fault: waiting reads blocked rumble commands. */
+    /** M0 fault: waiting reads blocked rumble commands. */
     @Test
     fun `six waiting reads do not delay one OUT command`() {
         val h = harness()

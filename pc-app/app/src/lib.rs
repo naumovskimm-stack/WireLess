@@ -115,6 +115,7 @@ enum Message {
     Rumble(BusId, bool),
     AutoAttach(bool),
     StartAtLogin(bool),
+    MouseMode(bool),
     PairStart,
     PairChoose(usize),
     PairAddress(SocketAddrV4),
@@ -183,6 +184,10 @@ impl Controller {
 
     pub fn set_start_at_login(&self, on: bool) {
         self.send(Message::StartAtLogin(on));
+    }
+
+    pub fn set_mouse_mode(&self, on: bool) {
+        self.send(Message::MouseMode(on));
     }
 
     pub fn pair_start(&self) {
@@ -285,6 +290,7 @@ impl Owner {
             version: env!("CARGO_PKG_VERSION"),
             auto_attach_new: true,
             start_at_login: false,
+            mouse_mode: true,
             cli_starts_at_login: false,
             devices: Vec::new(),
             notice: None,
@@ -409,6 +415,7 @@ impl Owner {
             }
         };
         self.view.auto_attach_new = config.settings.auto_attach_new;
+        self.view.mouse_mode = config.settings.mouse_mode;
         let Some(paired) = config.paired_tv else {
             // Only damage seen in this run: an old renamed file must not be blamed for ever.
             self.idle(if self.damaged { "settings_damaged" } else { "not_paired" });
@@ -554,7 +561,7 @@ impl Owner {
                     self.command(Command::Rumble { busid, on });
                 }
             }
-            Message::AutoAttach(_) | Message::StartAtLogin(_) if self.read_only() => {}
+            Message::AutoAttach(_) | Message::StartAtLogin(_) | Message::MouseMode(_) if self.read_only() => {}
             Message::AutoAttach(on) => {
                 if !self.command(Command::AutoAttachNew(on)) {
                     match self.setup.store.update(|c| c.settings.auto_attach_new = on) {
@@ -567,6 +574,13 @@ impl Owner {
                 }
             }
             Message::StartAtLogin(on) => self.start_at_login(on),
+            Message::MouseMode(on) => match self.setup.store.update(|c| c.settings.mouse_mode = on) {
+                Ok(()) => self.view.mouse_mode = on,
+                Err(e) => {
+                    (self.setup.log)(&e.to_string());
+                    self.failed("save_failed");
+                }
+            },
             Message::PairStart => self.pair_start(),
             Message::PairChoose(index) => {
                 let found = self.pairing.as_ref().and_then(|a| a.found.get(index)).cloned();

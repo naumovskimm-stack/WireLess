@@ -220,7 +220,7 @@ fn the_command_line_keeps_the_tv_while_it_runs() {
     let waiting = app.until("cli running", |v| v.connection == "cli_running");
     assert_eq!(waiting.tv_name, "Test TV");
     assert_eq!(waiting.tv_address, "127.0.0.1");
-    // The command line writes the settings file too, so these two switches do nothing.
+    // The command line writes the settings file too, so these two switches do nothing (M3-L3).
     app.controller.set_auto_attach(false);
     app.controller.set_start_at_login(true);
     let after = app.controller.view().unwrap();
@@ -232,6 +232,15 @@ fn the_command_line_keeps_the_tv_while_it_runs() {
     assert!(app.controller.view().unwrap().pairing.is_none());
     drop(held);
     app.until("taken over", |v| v.connection != "cli_running");
+}
+
+#[test]
+fn the_mouse_mode_is_on_until_switched_off_and_is_kept() {
+    let app = App::start("mouse", Vec::new(), |_, _| {});
+    assert!(app.controller.view().unwrap().mouse_mode);
+    app.controller.set_mouse_mode(false);
+    app.until("off", |v| !v.mouse_mode);
+    assert!(!app.store.load().unwrap().settings.mouse_mode);
 }
 
 #[test]
@@ -315,7 +324,7 @@ fn arguments_from_the_window_are_checked() {
     assert_eq!(names(app.store.dir(), false), ("WireLess-run".into(), "WireLess".into()));
 }
 
-/// Each connection counts its notices from 1, and the window remembers the last number.
+/// M3-L1: each connection counts its notices from 1, and the window remembers the last number.
 #[test]
 fn notice_numbers_keep_rising_across_connections() {
     let tv_keys = Keys::new();
@@ -356,7 +365,7 @@ fn notice_numbers_keep_rising_across_connections() {
     assert!(fail(number) > number);
 }
 
-/// A file set aside in an earlier run is not reported for ever.
+/// M3-L2: a file set aside in an earlier run is not reported for ever.
 #[test]
 fn only_damage_seen_in_this_run_is_reported() {
     let app = App::start("old-damage", Vec::new(), |store, _| {

@@ -7,6 +7,7 @@ fn main() {
         "set_rumble",
         "set_auto_attach",
         "set_start_at_login",
+        "set_mouse_mode",
         "pair_start",
         "pair_choose",
         "pair_address",

@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/* Colours, font, background and icons of the one dark look. */
+/* Colours, font, background and icons of the one dark look (docs/restyle-look.md). */
 
 @OptIn(ExperimentalTextApi::class)
 private fun inter(weight: FontWeight) =

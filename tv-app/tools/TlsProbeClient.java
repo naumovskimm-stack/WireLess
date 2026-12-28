@@ -9,7 +9,7 @@ import java.security.Principal;
 import java.security.cert.X509Certificate;
 import javax.net.ssl.*;
 
-/** PC side of the TLS check. Usage: java TlsProbeClient.java <tv-ip> <test-resources-dir> */
+/** M2 task 1, PC side. Usage: java TlsProbeClient.java <tv-ip> <test-resources-dir> */
 public class TlsProbeClient {
     static final char[] PASS = "testtest".toCharArray();
 

@@ -34,7 +34,7 @@ private val PC_NAME = stringPreferencesKey("pc_name")
 private val PC_CERT = stringPreferencesKey("pc_cert_sha256")
 private val PC_PAIRED_AT = stringPreferencesKey("pc_paired_at")
 
-/** Typed by hand in early versions; pairing replaced it. */
+/** Typed by hand in M1; pairing replaced it. */
 private val OLD_ADDRESS = stringPreferencesKey("pc_address")
 
 class Settings(private val context: Context) : EnabledStore, NameStore, RumbleStore, PairedStore {

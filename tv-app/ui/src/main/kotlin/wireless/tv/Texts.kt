@@ -2,7 +2,7 @@ package wireless.tv
 
 import wireless.usb.DeviceRow
 
-/** The words under a device's name. */
+/** The words under a device's name (docs/m3-look.md, the TV column). */
 class Line(val text: String, val bad: Boolean = false)
 
 /** `stalled`: on its way for more than 10 seconds. Protocol version 1 cannot say why. */

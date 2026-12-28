@@ -177,6 +177,11 @@ function count() {
 }
 
 function show(next) {
+  const pages = Object.keys(TITLES);
+  const nav = document.querySelector('nav');
+  // The pill glides between pages, but is simply there on first show.
+  if (page !== undefined && next !== page) nav.dataset.dir = pages.indexOf(next) > pages.indexOf(page) ? 'down' : 'up';
+  nav.dataset.at = pages.indexOf(next);
   page = next;
   for (const button of document.querySelectorAll('nav button')) {
     if (button.dataset.page === page) button.setAttribute('aria-current', 'page');
@@ -263,6 +268,7 @@ function draw(next) {
   const busy = view.connection === 'cli_running';
   setSwitch($('auto'), view.autoAttachNew, busy);
   setSwitch($('login'), view.startAtLogin, busy);
+  setSwitch($('mouse'), view.mouseMode, busy);
   $('busy-hint').hidden = !busy;
   $('login-hint').hidden = !view.cliStartsAtLogin;
   $('version').textContent = view.version;
@@ -297,17 +303,27 @@ async function start() {
   $('logs').addEventListener('click', () => backend.openLogs());
   let newer = null;
   $('update').addEventListener('click', async () => {
+    const button = $('update');
+    if (off(button)) return;
     if (newer) return backend.openDownloadPage();
-    $('update').disabled = true;
+    // Not `disabled`: that would drop the keyboard focus.
+    button.setAttribute('aria-busy', 'true');
+    button.setAttribute('aria-disabled', 'true');
     $('update-line').textContent = 'Checking…';
+    // Long enough for the bar to be seen instead of a flash.
+    const shown = new Promise((done) => setTimeout(done, 400));
+    let answer;
     try {
       newer = await backend.checkForUpdate();
-      $('update-line').textContent = newer ? `Version ${newer} is available.` : 'You have the newest version.';
-      if (newer) $('update').textContent = 'Open download page';
+      answer = newer ? `Version ${newer} is available.` : 'You have the newest version.';
     } catch {
-      $('update-line').textContent = 'Could not check. Is this PC online?';
+      answer = 'Could not check. Is this PC online?';
     }
-    $('update').disabled = false;
+    await shown;
+    $('update-line').textContent = answer;
+    if (newer) button.textContent = 'Open download page';
+    button.removeAttribute('aria-busy');
+    button.removeAttribute('aria-disabled');
   });
   $('minimize').addEventListener('click', () => backend.minimize());
   $('close').addEventListener('click', () => backend.close());
@@ -321,8 +337,15 @@ async function start() {
   });
   $('auto').addEventListener('click', () => { if (!off($('auto'))) backend.setAutoAttach(!view.autoAttachNew); });
   $('login').addEventListener('click', () => { if (!off($('login'))) backend.setStartAtLogin(!view.startAtLogin); });
+  $('mouse').addEventListener('click', () => { if (!off($('mouse'))) backend.setMouseMode(!view.mouseMode); });
   $('notice-close').addEventListener('click', () => { $('notice').hidden = true; });
-  $('unpair').addEventListener('click', () => $('confirm').showModal());
+  $('unpair').addEventListener('click', () => {
+    const dialog = $('confirm');
+    dialog.showModal();
+    // offsetLeft and offsetTop ignore the scale of the running animation.
+    const from = $('unpair').getBoundingClientRect();
+    dialog.style.transformOrigin = `${from.left + from.width / 2 - dialog.offsetLeft}px ${from.top + from.height / 2 - dialog.offsetTop}px`;
+  });
   $('keep').addEventListener('click', () => $('confirm').close());
   $('forget').addEventListener('click', () => { $('confirm').close(); backend.unpair(); });
   $('address-form').addEventListener('submit', async (event) => {

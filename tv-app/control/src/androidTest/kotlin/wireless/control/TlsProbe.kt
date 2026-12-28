@@ -12,7 +12,7 @@ private const val ALIAS = "tls-probe"
 private const val CLIENTS = 4
 
 /**
- * Does this device serve TLS 1.3 with an Android Keystore key and require a client
+ * M2 task 1: does this device serve TLS 1.3 with an Android Keystore key and require a client
  * certificate? Run with `am instrument -w -r`, then connect from the PC. Opens no screen.
  */
 class TlsProbe : Instrumentation() {

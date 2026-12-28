@@ -1,6 +1,11 @@
 package wireless.tv
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -48,11 +53,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -94,9 +102,9 @@ private val SHEET = Color(0xF7202226)
 private val EDGE = Color(0x1FFFFFFF)
 private val PILL_FILL = Color(0xFF17191D)
 
-/** The whole screen. `changed` asks the owner to read the status again. */
+/** The whole screen. `changed` asks the owner to read the status again, `opened` counts the times the app was opened. */
 @Composable
-fun WireLessScreen(status: Status?, sharing: Sharing, changed: () -> Unit) {
+fun WireLessScreen(status: Status?, sharing: Sharing, opened: Int = 0, changed: () -> Unit) {
     MaterialTheme(colorScheme = darkColorScheme()) {
         val backdrop = remember { Backdrop() }
         Box(
@@ -169,7 +177,7 @@ fun WireLessScreen(status: Status?, sharing: Sharing, changed: () -> Unit) {
                         forgetting = true
                     },
                 )
-                else -> Devices(status, focus, backdrop, act) {
+                else -> Devices(status, focus, opened, backdrop, act) {
                     if (paired) {
                         keptIt = false
                         readEvents = false
@@ -191,6 +199,12 @@ private class Focus {
     /** The card that Down from the pill goes back to. */
     var card: String? = null
 
+    /** The opening of the app that the focus belongs to. */
+    var opened = 0
+
+    /** No device was there to highlight yet, so the first one to show up gets the focus. */
+    var waiting = false
+
     fun requester(key: String) = requesters.getOrPut(key) { FocusRequester() }
 }
 
@@ -203,6 +217,7 @@ private fun rowKey(row: DeviceRow) = "row:${row.id}"
 private fun Devices(
     status: Status,
     focus: Focus,
+    opened: Int,
     backdrop: Backdrop,
     act: (Sharing.() -> Unit) -> Unit,
     onPill: () -> Unit,
@@ -235,10 +250,17 @@ private fun Devices(
         }
     }
 
-    // Keeps a visible focus: on first show, and when the focused thing goes away or changes ID.
+    // Keeps a visible focus: on each opening, and when the focused thing goes away or changes ID.
     var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(keys) {
+    LaunchedEffect(keys, opened) {
+        if (focus.opened != opened || (focus.waiting && rows.isNotEmpty())) {
+            focus.opened = opened
+            focus.key = null
+            focus.card = null
+            focus.waiting = false
+        }
         val had = focus.key
+        if (had == null) focus.waiting = status.pcName != null && rows.isEmpty()
         val before = focus.rows
         focus.rows = rows
         if (shown && had in keys) return@LaunchedEffect
@@ -473,11 +495,25 @@ private fun DeviceCard(row: DeviceRow, line: Line, backdrop: Backdrop, modifier:
 }
 
 @Composable
-private fun Toggle(on: Boolean, enabled: Boolean, modifier: Modifier) = Box(
-    modifier.alpha(if (enabled) 1f else .4f).size(72.dp, 40.5.dp)
-        .background(if (on) LIME else Color(0xFF41454D), CircleShape),
-) {
-    Box(Modifier.offset(if (on) 35.25.dp else 3.75.dp, 3.75.dp).size(33.dp).background(if (on) Color(0xFF1B1D21) else WHITE, CircleShape))
+private fun Toggle(on: Boolean, enabled: Boolean, modifier: Modifier) {
+    // The knob's two edges, in dp. The one in front moves first, so it stretches and then lands round.
+    val left by animateFloatAsState(if (on) 35.25f else 3.75f, tween(if (on) 240 else 120, easing = LinearOutSlowInEasing))
+    val right by animateFloatAsState(if (on) 68.25f else 36.75f, tween(if (on) 120 else 240, easing = LinearOutSlowInEasing))
+    val track by animateColorAsState(if (on) LIME else Color(0xFF41454D), tween(200))
+    val knob by animateColorAsState(if (on) Color(0xFF1B1D21) else WHITE, tween(200))
+    Box(
+        // The animated values are read only while drawing, so a frame redraws and nothing recomposes.
+        modifier.alpha(if (enabled) 1f else .4f).size(72.dp, 40.5.dp).drawBehind {
+            drawRoundRect(track, cornerRadius = CornerRadius(size.height / 2))
+            val height = 33.dp.toPx()
+            drawRoundRect(
+                knob,
+                topLeft = Offset(left.dp.toPx(), 3.75.dp.toPx()),
+                size = Size((right - left).dp.toPx(), height),
+                cornerRadius = CornerRadius(height / 2),
+            )
+        },
+    )
 }
 
 /** What the OK and Back keys of the remote do now. */
@@ -510,9 +546,14 @@ private fun Words(
 
 /** A centred card for the PC, pairing and questions. */
 @Composable
-private fun Sheet(title: String, back: String, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize()) {
+private fun Sheet(
+    title: String,
+    back: String,
+    motion: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) = Box(Modifier.fillMaxSize()) {
     Column(
-        Modifier.align(Alignment.Center).width(560.dp).background(SHEET, CARD_SHAPE)
+        Modifier.align(Alignment.Center).width(560.dp).then(motion).background(SHEET, CARD_SHAPE)
             .border(1.dp, EDGE, CARD_SHAPE).padding(horizontal = 28.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -544,10 +585,19 @@ private fun Options(
     val first = remember { FocusRequester() }
     val forget = remember { FocusRequester() }
     val events = remember { FocusRequester() }
+    // Grows out of the pill at the top right, but not on the way back from the log or a question.
+    val grown = remember { Animatable(if (onForgetButton || onEventsButton) 1f else 0f) }
+    LaunchedEffect(Unit) { grown.animateTo(1f, tween(180, easing = LinearOutSlowInEasing)) }
+    val growing = Modifier.graphicsLayer {
+        alpha = grown.value
+        scaleX = .92f + .08f * grown.value
+        scaleY = scaleX
+        transformOrigin = TransformOrigin(1f, 0f)
+    }
     LaunchedEffect(Unit) {
         runCatching { (if (onEventsButton) events else if (onForgetButton) forget else first).requestFocus() }
     }
-    Sheet(status.pcName.orEmpty(), "Close") {
+    Sheet(status.pcName.orEmpty(), "Close", growing) {
         Words(
             if (status.pcConnected) "● Connected" else "○ Not connected",
             color = if (status.pcConnected) LIME else SOFT,
