@@ -31,6 +31,7 @@ The device and computer names are examples.
 - Connects shared devices automatically, and again after a controller wakes up
 - Lets you rename devices, for example two identical controllers
 - Turns a controller's rumble on or off
+- Uses a controller as a mouse on the PC: hold Start for a second, and again to stop
 - Runs in the PC's tray and can start when you sign in
 - Checks GitHub for a newer version when you press the button in Settings
 
