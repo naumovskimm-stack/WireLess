@@ -39,7 +39,7 @@ The device and computer names are examples.
 
 - Windows 10 or 11, 64-bit
 - Android TV 12 or newer, on the same network as the PC
-- The free [usbip-win2](https://github.com/vadimgrn/usbip-win2) driver, version 0.9.8.1
+- The free [usbip-win2](https://github.com/vadimgrn/usbip-win2) driver, version 0.9.8.1 (the PC setup installs it)
 
 It has been tested only on Windows 11 with a Sony TV running Android 12, mainly with 8BitDo controllers.
 
@@ -47,10 +47,14 @@ It has been tested only on Windows 11 with a Sony TV running Android 12, mainly 
 
 **PC**
 
-1. Save your work, then install usbip-win2 0.9.8.1 with "Compact installation" and restart the PC. USB
-   devices, including mouse and keyboard, can stop for a few seconds while it installs.
-2. Get `wireless-app.exe` from [Releases](../../releases), put it in a folder where it can stay, and run it. It
-   is not signed, so Windows may warn you. If Windows asks about network access, allow private networks.
+1. Save your work, then download `WireLess-Setup.exe` from [Releases](../../releases) and run it. It is not
+   signed, so Windows may warn you: choose **More info**, then **Run anyway**.
+2. If the PC does not have the USB driver yet, the setup asks to install it for you. USB devices, including
+   mouse and keyboard, can stop for a few seconds meanwhile. Restart the PC when it asks.
+3. Open WireLess from the Start menu. If Windows asks about network access, allow private networks.
+
+To update, run the newer setup. Settings and pairing stay. To remove it, use **Installed apps** in Windows
+Settings; the USB driver stays until you remove **USBip** there too.
 
 **TV**
 
@@ -75,7 +79,7 @@ file manager app on the TV.
 - Android hides ordinary keyboards and mice from apps, so many of them cannot be shared.
 - Audio devices, webcams and others that use isochronous transfers are not supported.
 - Closing the PC window keeps WireLess running by the clock. Right-click its icon to quit.
-- If your antivirus blocks "Start at sign-in", put a shortcut to `wireless-app.exe` in the folder that
+- If your antivirus blocks "Start at sign-in", put a shortcut to WireLess in the folder that
   `shell:startup` opens.
 
 ## Build it yourself
@@ -83,6 +87,7 @@ file manager app on the TV.
 | Part | Needs | Command |
 |---|---|---|
 | PC app | Rust with the MSVC build tools | `cargo build --release` in `pc-app` |
+| PC setup | The same, and Tauri CLI 2.13.1 | `pc-app/installer/build.ps1` |
 | TV app | Android SDK, NDK 28.2.13676358, Java 17 or later | `./gradlew :ui:assembleDebug` in `tv-app` |
 
 More detail, including the tests, is in the [PC app](pc-app/README.md) and [TV app](tv-app/README.md)
@@ -93,6 +98,6 @@ notes. The [design](docs/design.md) and the [protocol](docs/protocol.md) explain
 WireLess is released under the [MIT licence](LICENSE).
 
 - [usbip-win2](https://github.com/vadimgrn/usbip-win2) is the Windows driver. It is a separate project
-  with its own licence and is not included here.
+  with its own licence (BSD 2-Clause). The PC setup includes its official installer, unchanged.
 - The [Inter](https://github.com/rsms/inter) font is included under the SIL Open Font License 1.1
   ([text](pc-app/src/fonts/Inter-LICENSE.txt)).

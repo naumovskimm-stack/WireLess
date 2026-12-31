@@ -1,0 +1,23 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "WireLess",
+    "shortDescription": "Use USB controllers plugged into your Android TV on this PC",
+    "resources": {
+      "../installer/download/USBip-0.9.8.1-x64.exe": "driver/USBip-0.9.8.1-x64.exe",
+      "../installer/licenses/usbip-win2.txt": "driver/usbip-win2-LICENSE.txt",
+      "../installer/licenses/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+      "../../LICENSE": "LICENSE.txt"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "nsis": {
+        "installMode": "perMachine",
+        "installerIcon": "icons/icon.ico",
+        "languages": ["English"],
+        "installerHooks": "../installer/hooks.nsh"
+      }
+    }
+  }
+}
